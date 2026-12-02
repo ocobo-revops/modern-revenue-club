@@ -246,7 +246,7 @@ const EventDetail: React.FC<EventDetailProps> = ({
 									<div className="flex flex-wrap items-center gap-6 pt-8 border-t border-white/10">
 										<p className="text-slate-400 font-medium">Un sujet résonne avec vos enjeux ?</p>
 										<a
-											href="https://www.ocobo.co/"
+											href="https://www.ocobo.co/fr/contact"
 											target="_blank"
 											rel="noopener noreferrer"
 											className="px-8 py-4 bg-ocobo-primary text-white rounded-full font-black uppercase tracking-widest text-xs shadow-xl hover:bg-white hover:text-slate-900 transition-all"
