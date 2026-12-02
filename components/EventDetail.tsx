@@ -2,6 +2,7 @@ import type React from "react";
 import Location from "./Location";
 import Speakers from "./Speakers";
 import PhotoCarousel, { type CarouselPhoto } from "./PhotoCarousel";
+import YouTubeAutoplay from "./YouTubeAutoplay";
 import type { Speaker } from "../types";
 
 interface EventDetailProps {
@@ -268,15 +269,11 @@ const EventDetail: React.FC<EventDetailProps> = ({
 								L'évènement en images
 							</h2>
 						</div>
-						<div className="rounded-[3rem] overflow-hidden shadow-xl bg-slate-900 aspect-video mb-16">
-							<video
-								className="w-full h-full object-cover"
-								src={`${imgDir}/aftermovie.mp4`}
-								poster={`${imgDir}/aftermovie-poster.jpg`}
-								controls
-								playsInline
-								preload="none"
-								aria-label="Aftermovie de la soirée Modern Revenue Club x UP' chez Locomotiv"
+						<div className="mb-16">
+							<YouTubeAutoplay
+								videoId="u3bsPKz40Tg"
+								title="Aftermovie de la soirée Modern Revenue Club x UP' chez Locomotiv"
+								posterUrl={`${imgDir}/aftermovie-poster.jpg`}
 							/>
 						</div>
 						<PhotoCarousel photos={photos} />
