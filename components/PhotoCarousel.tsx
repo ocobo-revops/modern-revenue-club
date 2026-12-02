@@ -38,9 +38,15 @@ const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photos }) => {
 	}, []);
 
 	useEffect(() => {
+		const track = trackRef.current;
+		if (!track) return;
 		updateEdges();
-		window.addEventListener("resize", updateEdges);
-		return () => window.removeEventListener("resize", updateEdges);
+		// Recalcule dès que la taille du carrousel ou des vignettes change
+		// (ex. styles Tailwind CDN appliqués après le premier rendu).
+		const observer = new ResizeObserver(updateEdges);
+		observer.observe(track);
+		for (const child of Array.from(track.children)) observer.observe(child);
+		return () => observer.disconnect();
 	}, [updateEdges]);
 
 	// Fait défiler d'une "page" (le nombre de photos visibles).
