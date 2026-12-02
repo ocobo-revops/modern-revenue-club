@@ -97,7 +97,6 @@ const EventDetail: React.FC<EventDetailProps> = ({
 			{ src: `${photoDir}/photo-06.jpg`, alt: "Benjamin Boileux pose une question aux intervenants" },
 			{ src: `${photoDir}/photo-02.jpg`, alt: "Agnès Dargent (Sellsy) au micro, aux côtés de Benjamin Boileux" },
 			{ src: `${photoDir}/photo-04.jpg`, alt: "Intervention pendant la table ronde" },
-			{ src: `${photoDir}/photo-03.jpg`, alt: "Benjamin Boileux anime la table ronde" },
 			{ src: `${photoDir}/photo-05.jpg`, alt: "Benjamin Boileux au micro" },
 			{ src: `${photoDir}/photo-08.jpg`, alt: "Le networking autour du buffet" },
 			{ src: `${photoDir}/photo-07.jpg`, alt: "Échanges entre participants pendant le networking" },
