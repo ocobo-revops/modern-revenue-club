@@ -11,8 +11,8 @@ const events = [
     title: 'Orchestrer en 2027 les équipes qui génèrent la croissance',
     date: '26 Novembre 2026',
     location: 'Locomotiv, Bordeaux',
-    image: '/images/up-bordeaux-novembre-2026/visuel.jpg',
-    tag: 'À venir'
+    image: '/images/up-bordeaux-novembre-2026/photos/photo-01.jpg',
+    tag: 'Passé'
   },
   {
     id: 'diner-mrc-juillet-2026',
