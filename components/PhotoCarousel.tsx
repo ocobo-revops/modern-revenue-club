@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface CarouselPhoto {
 	src: string;
@@ -10,119 +10,152 @@ interface PhotoCarouselProps {
 	photos: CarouselPhoto[];
 }
 
-// Carrousel photo : grande image + navigation (flèches, clavier, swipe) + vignettes.
-// Les photos portrait et paysage sont affichées en entier sur fond sombre.
+const Chevron: React.FC<{ dir: "left" | "right" }> = ({ dir }) => (
+	<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+		<path
+			d={dir === "left" ? "M15 19l-7-7 7-7" : "M9 5l7 7-7 7"}
+			strokeWidth="3"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+	</svg>
+);
+
+// Carrousel photo : plusieurs photos visibles (1 / 2 / 3 selon l'écran),
+// flèches pour passer aux suivantes, swipe natif, et clic pour agrandir.
 const PhotoCarousel: React.FC<PhotoCarouselProps> = ({ photos }) => {
-	const [index, setIndex] = useState(0);
-	const touchStartX = useRef<number | null>(null);
-	const thumbsRef = useRef<HTMLDivElement>(null);
+	const trackRef = useRef<HTMLDivElement>(null);
+	const [atStart, setAtStart] = useState(true);
+	const [atEnd, setAtEnd] = useState(false);
+	const [open, setOpen] = useState<number | null>(null);
 	const count = photos.length;
 
-	const go = (next: number) => setIndex((next + count) % count);
-	const step = (delta: number) => setIndex((i) => (i + delta + count) % count);
+	const updateEdges = useCallback(() => {
+		const track = trackRef.current;
+		if (!track) return;
+		setAtStart(track.scrollLeft <= 4);
+		setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 4);
+	}, []);
 
 	useEffect(() => {
-		// Centre la vignette active sans faire défiler la page.
-		const strip = thumbsRef.current;
-		const thumb = strip?.children[index] as HTMLElement | undefined;
-		if (!strip || !thumb) return;
-		strip.scrollTo({
-			left: thumb.offsetLeft - strip.clientWidth / 2 + thumb.clientWidth / 2,
-			behavior: "smooth",
-		});
-	}, [index]);
+		updateEdges();
+		window.addEventListener("resize", updateEdges);
+		return () => window.removeEventListener("resize", updateEdges);
+	}, [updateEdges]);
 
-	const onKeyDown = (e: React.KeyboardEvent) => {
-		if (e.key === "ArrowRight") step(1);
-		if (e.key === "ArrowLeft") step(-1);
+	// Fait défiler d'une "page" (le nombre de photos visibles).
+	const page = (dir: 1 | -1) => {
+		const track = trackRef.current;
+		if (!track) return;
+		track.scrollBy({ left: dir * track.clientWidth, behavior: "smooth" });
 	};
 
-	const onTouchEnd = (e: React.TouchEvent) => {
-		if (touchStartX.current === null) return;
-		const delta = e.changedTouches[0].clientX - touchStartX.current;
-		if (Math.abs(delta) > 40) step(delta < 0 ? 1 : -1);
-		touchStartX.current = null;
-	};
+	// Visionneuse plein écran : clavier + verrouillage du scroll de la page.
+	useEffect(() => {
+		if (open === null) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setOpen(null);
+			if (e.key === "ArrowRight") setOpen((i) => (i === null ? i : (i + 1) % count));
+			if (e.key === "ArrowLeft") setOpen((i) => (i === null ? i : (i - 1 + count) % count));
+		};
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		window.addEventListener("keydown", onKey);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKey);
+		};
+	}, [open, count]);
 
 	const arrowClass =
-		"absolute top-1/2 -translate-y-1/2 w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/80 backdrop-blur-md text-slate-900 shadow-xl flex items-center justify-center hover:bg-ocobo-primary hover:text-white transition-all";
+		"w-12 h-12 md:w-14 md:h-14 rounded-full bg-white text-slate-900 shadow-xl border border-slate-100 flex items-center justify-center hover:bg-ocobo-primary hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none";
 
 	return (
-		<div
-			className="outline-none max-w-5xl mx-auto"
-			tabIndex={0}
-			onKeyDown={onKeyDown}
-			role="region"
-			aria-roledescription="carrousel"
-			aria-label="Photos de l'évènement"
-		>
+		<div role="region" aria-roledescription="carrousel" aria-label="Photos de l'évènement">
 			<div
-				className="relative rounded-[3rem] overflow-hidden shadow-xl bg-slate-900 aspect-[4/3] sm:aspect-[3/2]"
-				onTouchStart={(e) => {
-					touchStartX.current = e.touches[0].clientX;
-				}}
-				onTouchEnd={onTouchEnd}
-			>
-				{photos.map((photo, i) => (
-					<img
-						key={photo.src}
-						src={photo.src}
-						alt={photo.alt}
-						loading={i === 0 ? "eager" : "lazy"}
-						aria-hidden={i !== index}
-						className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-500 ${
-							i === index ? "opacity-100" : "opacity-0"
-						}`}
-					/>
-				))}
-
-				<button
-					type="button"
-					onClick={() => step(-1)}
-					className={`${arrowClass} left-4 md:left-6`}
-					aria-label="Photo précédente"
-				>
-					<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path d="M15 19l-7-7 7-7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-					</svg>
-				</button>
-				<button
-					type="button"
-					onClick={() => step(1)}
-					className={`${arrowClass} right-4 md:right-6`}
-					aria-label="Photo suivante"
-				>
-					<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path d="M9 5l7 7-7 7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-					</svg>
-				</button>
-
-				<div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/70 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-[0.2em]">
-					{index + 1} / {count}
-				</div>
-			</div>
-
-			<div
-				ref={thumbsRef}
-				className="hide-scrollbar relative mt-6 flex gap-3 overflow-x-auto pb-2"
+				ref={trackRef}
+				onScroll={updateEdges}
+				className="hide-scrollbar flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth"
 			>
 				{photos.map((photo, i) => (
 					<button
 						key={photo.src}
 						type="button"
-						onClick={() => go(i)}
-						aria-label={`Afficher la photo ${i + 1}`}
-						aria-current={i === index}
-						className={`shrink-0 w-24 h-16 md:w-28 md:h-20 rounded-2xl overflow-hidden border-2 transition-all ${
-							i === index
-								? "border-ocobo-primary opacity-100"
-								: "border-transparent opacity-50 hover:opacity-100"
-						}`}
+						onClick={() => setOpen(i)}
+						aria-label={`Agrandir la photo ${i + 1} : ${photo.alt}`}
+						className="group snap-start shrink-0 w-[85%] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] aspect-[4/3] rounded-[2rem] overflow-hidden shadow-lg bg-slate-100"
 					>
-						<img src={photo.src} alt="" loading="lazy" className="w-full h-full object-cover" />
+						<img
+							src={photo.src}
+							alt={photo.alt}
+							loading={i < 3 ? "eager" : "lazy"}
+							className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+						/>
 					</button>
 				))}
 			</div>
+
+			<div className="mt-8 flex items-center justify-end gap-3">
+				<button type="button" onClick={() => page(-1)} disabled={atStart} className={arrowClass} aria-label="Photos précédentes">
+					<Chevron dir="left" />
+				</button>
+				<button type="button" onClick={() => page(1)} disabled={atEnd} className={arrowClass} aria-label="Photos suivantes">
+					<Chevron dir="right" />
+				</button>
+			</div>
+
+			{open !== null && (
+				<div
+					className="fixed inset-0 z-[100] bg-slate-950/95 flex items-center justify-center p-4 md:p-12"
+					role="dialog"
+					aria-modal="true"
+					aria-label={photos[open].alt}
+					onClick={() => setOpen(null)}
+				>
+					<img
+						src={photos[open].src}
+						alt={photos[open].alt}
+						className="max-w-full max-h-full object-contain rounded-2xl"
+						onClick={(e) => e.stopPropagation()}
+					/>
+					<button
+						type="button"
+						onClick={(e) => {
+							e.stopPropagation();
+							setOpen(null);
+						}}
+						className="absolute top-4 right-4 md:top-8 md:right-8 w-12 h-12 rounded-full bg-white/10 text-white text-2xl hover:bg-white/20 transition-all"
+						aria-label="Fermer"
+					>
+						&times;
+					</button>
+					<button
+						type="button"
+						onClick={(e) => {
+							e.stopPropagation();
+							setOpen((open - 1 + count) % count);
+						}}
+						className={`${arrowClass} absolute left-4 md:left-8 top-1/2 -translate-y-1/2`}
+						aria-label="Photo précédente"
+					>
+						<Chevron dir="left" />
+					</button>
+					<button
+						type="button"
+						onClick={(e) => {
+							e.stopPropagation();
+							setOpen((open + 1) % count);
+						}}
+						className={`${arrowClass} absolute right-4 md:right-8 top-1/2 -translate-y-1/2`}
+						aria-label="Photo suivante"
+					>
+						<Chevron dir="right" />
+					</button>
+					<div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 text-[10px] font-black uppercase tracking-[0.2em]">
+						{open + 1} / {count}
+					</div>
+				</div>
+			)}
 		</div>
 	);
 };

@@ -22,16 +22,18 @@ const EventDetail: React.FC<EventDetailProps> = ({
 		const ocoboLogo =
 			"https://27107933.fs1.hubspotusercontent-eu1.net/hubfs/27107933/logo-ocobo-web_full-main%20color.png";
 		const intervenants: Speaker[] = [
-			{ id: 1, name: "Agnès Dargent", role: "Revenue Enablement Manager", company: "Sellsy", companyLogoUrl: `${imgDir}/logos/sellsy.png`, imageUrl: `${imgDir}/agnes-dargent.jpg` },
-			{ id: 2, name: "Jean-Philippe Perrier", role: "Fondateur", company: "NextCRO", companyLogoUrl: `${imgDir}/logos/nextcro.jpg`, imageUrl: `${imgDir}/jean-philippe-perrier.jpg` },
-			{ id: 3, name: "Ophélie Fonseca-Zin", role: "CMO", company: "Nalo", companyLogoUrl: `${imgDir}/logos/nalo.png`, imageUrl: `${imgDir}/ophelie-fonseca-zin.jpg` },
-			{ id: 4, name: "Ségolène Chauvet", role: "Consultante Expérience client", company: "", imageUrl: `${imgDir}/segolene-chauvet.jpg` },
+			{ id: 1, name: "Agnès Dargent", role: "Revenue Enablement Manager", company: "Sellsy", companyLogoUrl: `${imgDir}/logos/sellsy.png`, imageUrl: `${imgDir}/agnes-dargent.jpg`, linkedinUrl: "https://www.linkedin.com/in/agnesdargent/" },
+			{ id: 2, name: "Jean-Philippe Perrier", role: "Fondateur", company: "NextCRO", companyLogoUrl: `${imgDir}/logos/nextcro.jpg`, imageUrl: `${imgDir}/jean-philippe-perrier.jpg`, linkedinUrl: "https://www.linkedin.com/in/jean-philippe-perrier-pro/" },
+			{ id: 3, name: "Ophélie Fonseca-Zin", role: "CMO", company: "Nalo", companyLogoUrl: `${imgDir}/logos/nalo.png`, imageUrl: `${imgDir}/ophelie-fonseca-zin.jpg`, linkedinUrl: "https://www.linkedin.com/in/ophelie-fonseca/" },
+			{ id: 4, name: "Ségolène Chauvet", role: "Consultante Expérience client", company: "", imageUrl: `${imgDir}/segolene-chauvet.jpg`, linkedinUrl: "https://www.linkedin.com/in/s%C3%A9gol%C3%A8ne-chauvet-83010641/" },
 			{ id: 5, name: "Benjamin Boileux", role: "CEO et cofondateur", company: "Ocobo", companyLogoUrl: ocoboLogo, imageUrl: `${imgDir}/benjamin-boileux.jpg`, linkedinUrl: "https://www.linkedin.com/in/benjaminboileux/", badge: "Animation" },
 		];
-		// Enseignements issus du récap de la soirée.
+		// Enseignements repris tels quels du one pager validé de la soirée.
 		const insightGroups = [
 			{
 				label: "Ce qui bloque aujourd'hui",
+				title: "Le",
+				accent: "constat",
 				cols: "md:grid-cols-2",
 				items: [
 					{
@@ -46,6 +48,8 @@ const EventDetail: React.FC<EventDetailProps> = ({
 			},
 			{
 				label: "Ce qui fait la différence",
+				title: "Les",
+				accent: "leviers",
 				cols: "md:grid-cols-2",
 				items: [
 					{
@@ -59,7 +63,9 @@ const EventDetail: React.FC<EventDetailProps> = ({
 				],
 			},
 			{
-				label: "Ce qui change demain dans les équipes",
+				label: "Ce qui change dans les équipes",
+				title: "Demain :",
+				accent: "l'IA",
 				cols: "md:grid-cols-3",
 				items: [
 					{
@@ -130,7 +136,7 @@ const EventDetail: React.FC<EventDetailProps> = ({
 										document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" });
 									}}
 								>
-									Voir les photos
+									Revivre la soirée
 								</a>
 								<button
 									onClick={onHome}
@@ -197,8 +203,11 @@ const EventDetail: React.FC<EventDetailProps> = ({
 						<div className="space-y-16">
 							{insightGroups.map((group) => (
 								<div key={group.label}>
-									<h3 className="text-xs font-black uppercase tracking-[0.3em] text-slate-400 mb-6">
+									<p className="text-xs font-black uppercase tracking-[0.3em] text-slate-400 mb-3">
 										{group.label}
+									</p>
+									<h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tighter mb-8">
+										{group.title} <span className="text-ocobo-primary italic">{group.accent}</span>
 									</h3>
 									<div className={`grid grid-cols-1 ${group.cols} gap-6`}>
 										{group.items.map((item) => (
@@ -221,7 +230,7 @@ const EventDetail: React.FC<EventDetailProps> = ({
 							<div className="bg-slate-900 text-white rounded-[3rem] p-8 md:p-14 relative overflow-hidden">
 								<div className="relative z-10">
 									<h3 className="text-3xl md:text-4xl font-extrabold tracking-tighter mb-10">
-										Passer à l'action
+										Passer <span className="text-ocobo-primary italic">à l'action</span>
 									</h3>
 									<ol className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 mb-12">
 										{actions.map((action, i) => (
@@ -258,6 +267,17 @@ const EventDetail: React.FC<EventDetailProps> = ({
 							<h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tighter">
 								L'évènement en images
 							</h2>
+						</div>
+						<div className="rounded-[3rem] overflow-hidden shadow-xl bg-slate-900 aspect-video mb-16">
+							<video
+								className="w-full h-full object-cover"
+								src={`${imgDir}/aftermovie.mp4`}
+								poster={`${imgDir}/aftermovie-poster.jpg`}
+								controls
+								playsInline
+								preload="none"
+								aria-label="Aftermovie de la soirée Modern Revenue Club x UP' chez Locomotiv"
+							/>
 						</div>
 						<PhotoCarousel photos={photos} />
 					</section>
