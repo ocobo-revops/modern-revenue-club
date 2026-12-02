@@ -260,7 +260,7 @@ const EventDetail: React.FC<EventDetailProps> = ({
 						</div>
 					</section>
 
-					<section id="gallery" className="py-20 border-t border-slate-100 scroll-mt-32">
+					<section id="gallery" className="pt-20 border-t border-slate-100 scroll-mt-32">
 						<div className="mb-12">
 							<p className="text-[10px] font-black uppercase tracking-[0.4em] text-ocobo-primary mb-4">
 								L'atmosphère du Club
@@ -280,7 +280,7 @@ const EventDetail: React.FC<EventDetailProps> = ({
 					</section>
 
 					{/* Intervenants */}
-					<div className="border-t border-slate-200/50 pt-20">
+					<div className="border-t border-slate-200/50">
 						<Speakers
 							speakers={intervenants}
 							title="Les voix de la table ronde"
