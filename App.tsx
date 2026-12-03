@@ -160,8 +160,11 @@ const App: React.FC = () => {
       <main className="pt-28">
         {currentPage === 'home' && (
           <>
-            <Hero onNavigateEvents={() => navigateTo('events')} onJoinClick={() => setIsRegModalOpen(true)} />
-            <LastEventAftermovie onSeeEvent={() => navigateTo('events', 'up-bordeaux-novembre-2026')} />
+            <Hero
+              onNavigateEvents={() => navigateTo('events')}
+              onJoinClick={() => setIsRegModalOpen(true)}
+              afterHero={<LastEventAftermovie onSeeEvent={() => navigateTo('events', 'up-bordeaux-novembre-2026')} />}
+            />
             <Masterclass />
             <FinalCTA onAction={() => navigateTo('events')} />
           </>
