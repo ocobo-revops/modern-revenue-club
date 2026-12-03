@@ -11,6 +11,7 @@ import AuthModal from './components/AuthModal';
 import Footer from './components/Footer';
 import Concierge from './components/Concierge';
 import FinalCTA from './components/FinalCTA';
+import LastEventAftermovie from './components/LastEventAftermovie';
 import { User } from './types';
 
 const App: React.FC = () => {
@@ -159,7 +160,11 @@ const App: React.FC = () => {
       <main className="pt-28">
         {currentPage === 'home' && (
           <>
-            <Hero onNavigateEvents={() => navigateTo('events')} onJoinClick={() => setIsRegModalOpen(true)} />
+            <Hero
+              onNavigateEvents={() => navigateTo('events')}
+              onJoinClick={() => setIsRegModalOpen(true)}
+              afterHero={<LastEventAftermovie onSeeEvent={() => navigateTo('events', 'up-bordeaux-novembre-2026')} />}
+            />
             <Masterclass />
             <FinalCTA onAction={() => navigateTo('events')} />
           </>

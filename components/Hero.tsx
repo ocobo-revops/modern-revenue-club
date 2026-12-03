@@ -4,9 +4,11 @@ import React from 'react';
 interface HeroProps {
   onNavigateEvents: () => void;
   onJoinClick?: () => void;
+  // Contenu affiché juste sous le bloc d'ouverture (ex. aftermovie).
+  afterHero?: React.ReactNode;
 }
 
-const Hero: React.FC<HeroProps> = ({ onNavigateEvents, onJoinClick }) => {
+const Hero: React.FC<HeroProps> = ({ onNavigateEvents, onJoinClick, afterHero }) => {
   return (
     <div className="flex flex-col">
       {/* --- SECTION HERO (AERIAL) --- */}
@@ -58,6 +60,8 @@ const Hero: React.FC<HeroProps> = ({ onNavigateEvents, onJoinClick }) => {
           </svg>
         </div>
       </section>
+
+      {afterHero}
 
       {/* --- SECTION VISION (THE 3 LEVELS) --- */}
       <section className="py-24 md:py-40 relative bg-white/10">
