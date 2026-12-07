@@ -129,11 +129,11 @@ const EventDetail: React.FC<EventDetailProps> = ({
 							</p>
 							<div className="flex flex-wrap items-center gap-6">
 								<a
-									href="#gallery"
+									href="#aftermovie"
 									className="px-10 py-5 bg-slate-900 text-white rounded-full font-black uppercase tracking-widest text-xs shadow-xl hover:bg-ocobo-primary transition-all transform hover:-translate-y-1"
 									onClick={(e) => {
 										e.preventDefault();
-										document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" });
+										document.getElementById("aftermovie")?.scrollIntoView({ behavior: "smooth" });
 									}}
 								>
 									Revivre la soirée
@@ -158,6 +158,15 @@ const EventDetail: React.FC<EventDetailProps> = ({
 				</div>
 
 				<div className="container mx-auto px-6 space-y-32">
+					{/* Aftermovie */}
+					<section id="aftermovie" className="scroll-mt-32">
+						<YouTubeAutoplay
+							videoId="u3bsPKz40Tg"
+							title="Aftermovie de la soirée Modern Revenue Club x UP' chez Locomotiv"
+							posterUrl={`${imgDir}/aftermovie-poster.jpg`}
+						/>
+					</section>
+
 					{/* Programme */}
 					<section id="programme" className="scroll-mt-32">
 						<div className="flex flex-col lg:flex-row gap-20 items-center">
@@ -267,13 +276,6 @@ const EventDetail: React.FC<EventDetailProps> = ({
 							<h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tighter">
 								L'évènement en images
 							</h2>
-						</div>
-						<div className="mb-16">
-							<YouTubeAutoplay
-								videoId="u3bsPKz40Tg"
-								title="Aftermovie de la soirée Modern Revenue Club x UP' chez Locomotiv"
-								posterUrl={`${imgDir}/aftermovie-poster.jpg`}
-							/>
 						</div>
 						<PhotoCarousel photos={photos} />
 					</section>
